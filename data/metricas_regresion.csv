@@ -1,0 +1,4 @@
+﻿Modelo,MAE,RMSE,R²
+Referencia: promedio de 28 días,3.6,7.01,0.887
+Regresión de Poisson,3.67,6.55,0.901
+Gradient Boosting (Poisson),3.11,5.99,0.918

@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cuándo, dónde y qué tan grave · Accidentes viales en Nuevo León</title>
+<meta name="description" content="Informe del proyecto integrador: regresión, clasificación y agrupamiento sobre datos ATUS del INEGI, Nuevo León 2021–2025.">
+<style>
+:root{--ink:#111;--soft:#555;--mute:#8a8a8a;--line:#e3e1dc;--paper:#fff;--tint:#f6f5f2;--blue:#1f4e9a;--red:#c8442d;--gold:#9a7b33;
+--serif:"Playfair Display",Georgia,"Times New Roman",serif;--sans:"Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:56px}
+body{background:var(--paper);color:var(--ink);font:17px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--blue)}
+.mast{position:sticky;top:0;z-index:20;background:#0b0b0b;color:#fff;display:flex;align-items:center;gap:24px;padding:0 24px;height:52px}
+.mast b{font:700 22px var(--serif);letter-spacing:.02em;white-space:nowrap}
+.mast nav{display:flex;gap:18px;overflow-x:auto;flex:1;scrollbar-width:none}
+.mast nav a{color:#cfcfcf;text-decoration:none;font-size:13px;white-space:nowrap;padding:4px 0}
+.mast nav a:hover{color:#fff}
+button{font:600 13px var(--sans);border:1px solid currentColor;background:transparent;color:inherit;padding:7px 14px;border-radius:2px;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s,transform .1s}
+button:hover{background:#fff;color:#000}
+button:active{transform:scale(.97)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+section{max-width:1120px;margin:0 auto;padding:88px 32px;border-bottom:1px solid var(--line)}
+.kicker{font:700 12px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--red);margin-bottom:14px}
+h1{font:800 clamp(44px,7.4vw,92px)/1.02 var(--serif);letter-spacing:-.015em;max-width:14ch}
+h2{font:700 clamp(30px,4vw,48px)/1.12 var(--serif);letter-spacing:-.01em;max-width:24ch;margin-bottom:18px}
+h3{font:700 21px/1.3 var(--serif);margin-bottom:8px}
+.dek{font-size:21px;line-height:1.55;color:var(--soft);max-width:60ch;margin-bottom:40px}
+p{max-width:68ch}
+.cover{padding-top:96px}
+.cover .dek{margin-top:26px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));border-top:3px solid var(--ink);margin-top:24px}
+.stat{padding:20px 20px 8px 0}
+.stat strong{display:block;font:700 clamp(34px,4.2vw,52px)/1.1 var(--serif)}
+.stat span{font-size:14px;color:var(--soft);display:block;max-width:24ch;line-height:1.45}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:40px;align-items:start}
+.cols.wide{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.num{font:700 15px var(--serif);color:var(--gold);display:block;margin-bottom:6px}
+.card{border-top:2px solid var(--ink);padding-top:16px;font-size:15.5px}
+blockquote{font:italic 500 clamp(22px,2.6vw,30px)/1.35 var(--serif);border-top:4px solid var(--ink);border-bottom:1px solid var(--line);padding:22px 0;margin:8px 0}
+table{width:100%;border-collapse:collapse;font-size:14.5px;font-variant-numeric:tabular-nums}
+th{text-align:left;font:700 11px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--soft);border-bottom:2px solid var(--ink);padding:8px 10px 8px 0}
+td{border-bottom:1px solid var(--line);padding:11px 10px 11px 0;vertical-align:top}
+tr.best td{font-weight:700}
+.scroll{overflow-x:auto}
+figure{margin:0 0 12px}
+figcaption{font:700 14px var(--sans);margin-bottom:10px}
+.src{font-size:12px;color:var(--mute);margin-top:8px;line-height:1.5}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font:12px var(--sans);fill:var(--soft)}
+svg .v{fill:var(--ink);font-weight:600}
+svg [data-t]:hover{opacity:.72}
+.legend{display:flex;gap:18px;font-size:13px;color:var(--soft);margin-bottom:8px}
+.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
+#tip{position:fixed;z-index:50;background:#111;color:#fff;font-size:12.5px;line-height:1.45;padding:7px 10px;pointer-events:none;opacity:0;transition:opacity .12s;white-space:pre}
+.matrix{display:grid;grid-template-columns:auto 1fr 1fr;gap:2px;font-variant-numeric:tabular-nums}
+.matrix div{padding:12px;background:var(--tint);font-size:13px;color:var(--soft)}
+.matrix div.h{background:none;font-weight:700;color:var(--ink)}
+.matrix div b{display:block;font:700 26px var(--serif);color:var(--ink)}
+.matrix div.ok{background:#e3ebf7}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;counter-reset:f}
+.flow div{background:var(--tint);padding:18px;font-size:14px;line-height:1.5;counter-increment:f}
+.flow div::before{content:counter(f,decimal-leading-zero);font:700 22px var(--serif);color:var(--gold);display:block;margin-bottom:8px}
+.flow b{display:block;margin-bottom:4px}
+.tag{display:inline-block;font:700 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border:1px solid currentColor}
+.ok-t{color:var(--blue)}.pend{color:var(--red)}
+ul{padding-left:18px;max-width:68ch}li{margin-bottom:8px}
+.dark{background:#0b0b0b;color:#f3f1ec;max-width:none;border:0;padding-left:max(32px,calc(50% - 528px));padding-right:max(32px,calc(50% - 528px))}
+.dark .dek,.dark p{color:#c9c6bf}.dark .card{border-color:#f3f1ec}.dark a{color:#9fbdf0}.dark .kicker{color:#e8745d}
+footer{max-width:1120px;margin:0 auto;padding:36px 32px 72px;font-size:13px;color:var(--mute);display:flex;gap:20px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+footer button{color:var(--ink)}footer button:hover{background:var(--ink);color:#fff}
+#pos{position:fixed;right:18px;bottom:14px;z-index:30;font:700 13px var(--serif);background:#111;color:#fff;padding:6px 12px;display:none}
+/* Modo presentación: una sección por pantalla */
+body.deck{overflow:hidden}
+body.deck .mast,body.deck footer{display:none}
+body.deck section{display:none}
+body.deck section.on{display:block;position:fixed;inset:0;max-width:none;overflow:auto;background:var(--paper);border:0;padding:5vh max(5vw,calc(50% - 600px));animation:in .25s ease-out}
+body.deck section.dark.on{background:#0b0b0b}
+body.deck #pos{display:block}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (max-width:760px){.flow{grid-template-columns:1fr 1fr}.cols.wide{grid-template-columns:1fr}section{padding:56px 20px}.mast{gap:12px;padding:0 14px}.mast b{font-size:17px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media print{.mast,#pos{display:none}section{break-inside:avoid;padding:24px 0}}
+</style>
+</head>
+<body>
+<header class="mast">
+  <b>DATOS VIALES</b>
+  <nav aria-label="Secciones">
+    <a href="#problema">Problema</a><a href="#arte">Estado del arte</a><a href="#objetivos">Objetivos</a><a href="#proceso">Proceso</a>
+    <a href="#cuando">Hallazgos</a><a href="#regresion">Regresión</a><a href="#clasificacion">Clasificación</a><a href="#grupos">Agrupamiento</a>
+    <a href="#propuestas">Propuestas</a><a href="#rubrica">Rúbrica</a><a href="#cierre">Conclusiones</a>
+  </nav>
+  <button id="presentar" title="Tecla P">Presentar</button>
+</header>
+
+<main>
+<section class="cover">
+  <div class="kicker">Informe especial · Movilidad y seguridad</div>
+  <h1>Cuándo, dónde y qué tan grave</h1>
+  <p class="dek">Lo que cinco años de registros oficiales dicen sobre los accidentes viales en Nuevo León, y cómo el aprendizaje automático puede ayudar a anticiparlos.</p>
+  <div class="stats">
+    <div class="stat"><strong data-n="total"></strong><span>accidentes registrados en Nuevo León, 2021–2025</span></div>
+    <div class="stat"><strong data-n="porDia"></strong><span>accidentes al día, en promedio</span></div>
+    <div class="stat"><strong data-n="veces"></strong><span>veces el total del segundo estado del país</span></div>
+    <div class="stat"><strong data-n="muertos"></strong><span>personas fallecidas en el lugar del accidente</span></div>
+  </div>
+  <p class="src">Proyecto integrador · Samsung Innovation Campus × UDEM · SIC 2026, Grupo 6 · Diciembre de 2026. Fuente: INEGI, ATUS.</p>
+</section>
+
+<section id="problema">
+  <div class="kicker">El problema</div>
+  <h2>Nuevo León encabeza el país en accidentes registrados</h2>
+  <p class="dek">Concentra <b data-n="pctNac"></b> de los accidentes urbanos y suburbanos del país. Patrullas, ambulancias y operativos son recursos limitados: conviene ponerlos donde y cuando más se necesitan.</p>
+  <div class="cols wide">
+    <figure><figcaption>Accidentes por entidad, 2021–2025</figcaption><div id="g-ranking"></div></figure>
+    <div>
+      <blockquote>Parte de la brecha puede deberse a que Nuevo León registra mejor. Se discute, no se ignora.</blockquote>
+      <p class="src">Las cifras comparan registros administrativos municipales, no riesgo por viaje: ATUS no mide cuántos vehículos circulan.</p>
+    </div>
+  </div>
+</section>
+
+<section id="arte">
+  <div class="kicker">Estado del arte</div>
+  <h2>Qué se ha hecho y qué falta en lo local</h2>
+  <div class="scroll"><table>
+    <tr><th>Referencia</th><th>Aporte</th><th>Qué tomamos</th></tr>
+    <tr><td><a href="https://www.who.int/publications/i/item/9789240086517" target="_blank" rel="noopener">OMS, Global Status Report on Road Safety 2023</a></td><td>Cerca de 1.19 millones de muertes viales al año en el mundo; peatones y ciclistas siguen en riesgo creciente.</td><td>Relevancia del problema y atención a usuarios vulnerables.</td></tr>
+    <tr><td><a href="https://pubmed.ncbi.nlm.nih.gov/34060410/" target="_blank" rel="noopener">Ensambles para severidad de lesiones (2021)</a></td><td>Compara logística, árbol, bosque aleatorio y XGBoost; XGBoost obtuvo el mejor desempeño conjunto.</td><td>Usar boosting y compararlo contra una línea base lineal.</td></tr>
+    <tr><td><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8708527/" target="_blank" rel="noopener">Benchmark de ML y AutoML en tres ciudades de Colombia (2021)</a></td><td>Revisión bibliométrica y comparación de modelos de severidad en contexto latinoamericano.</td><td>Antecedente regional cercano.</td></tr>
+    <tr><td><a href="https://www.inegi.org.mx/programas/accidentes/" target="_blank" rel="noopener">INEGI, programa ATUS</a></td><td>Metodología y definiciones oficiales (fatal, no fatal, sólo daños).</td><td>Definición de variables y límites de los datos.</td></tr>
+  </table></div>
+  <p class="src">Hueco que atiende el proyecto: en la búsqueda realizada no encontramos un estudio que combine pronóstico, severidad y perfiles sobre ATUS para Nuevo León. La revisión debe ampliarse antes del reporte final.</p>
+</section>
+
+<section id="objetivos">
+  <div class="kicker">Objetivos</div>
+  <h2>¿Podemos anticipar la demanda y reconocer a tiempo los casos graves?</h2>
+  <p class="dek"><b>Objetivo general:</b> construir, sobre una misma base, modelos que apoyen la asignación de recursos de tránsito y emergencias en Nuevo León.</p>
+  <div class="cols">
+    <div class="card"><span class="num">Regresión</span><h3>Pronosticar</h3><p>Accidentes esperados por municipio y día, con una semana de anticipación, mejorando al promedio de 28 días.</p></div>
+    <div class="card"><span class="num">Clasificación</span><h3>Priorizar</h3><p>Estimar al recibir el reporte si habrá víctimas, detectando al menos 8 de cada 10 casos.</p></div>
+    <div class="card"><span class="num">Agrupamiento</span><h3>Comprender</h3><p>Descubrir perfiles de accidentes con víctimas que sugieran medidas preventivas distintas.</p></div>
+  </div>
+</section>
+
+<section id="delimitaciones">
+  <div class="kicker">Delimitaciones</div>
+  <h2>Qué entra y qué queda fuera</h2>
+  <div class="scroll"><table>
+    <tr><th>Dimensión</th><th>Incluye</th><th>No incluye</th></tr>
+    <tr><td><b>Tiempo</b></td><td>2021–2025 (cifras definitivas)</td><td>Años anteriores, con otra cobertura, ni datos en tiempo real</td></tr>
+    <tr><td><b>Territorio</b></td><td>Nuevo León; regresión en 16 municipios metropolitanos</td><td>Cruceros o coordenadas exactas</td></tr>
+    <tr><td><b>Vialidad</b></td><td>Zonas urbanas y suburbanas</td><td>Puentes y carreteras federales</td></tr>
+    <tr><td><b>Víctimas</b></td><td>Heridos y fallecidos en el lugar</td><td>Muertes posteriores en hospital</td></tr>
+    <tr><td><b>Alcance</b></td><td>Prototipo analítico para apoyar decisiones</td><td>Un sistema en operación o conclusiones causales</td></tr>
+  </table></div>
+</section>
+
+<section id="datos">
+  <div class="kicker">Los datos</div>
+  <h2>Una sola base que alimenta las tres técnicas</h2>
+  <p class="dek">INEGI, Accidentes de Tránsito Terrestre en Zonas Urbanas y Suburbanas. Cada fila es un accidente, con 46 columnas.</p>
+  <div class="scroll"><table>
+    <tr><th>Lista de revisión de la clase</th><th>Cómo se cumple</th><th>Estado</th></tr>
+    <tr><td>Tamaño suficiente</td><td><span data-n="total"></span> accidentes; la tabla agregada tiene <span data-n="filasReg"></span> filas</td><td><span class="tag ok-t">Cumple</span></td></tr>
+    <tr><td>Variable numérica para regresión</td><td>Accidentes por municipio y día</td><td><span class="tag ok-t">Cumple</span></td></tr>
+    <tr><td>Variable categórica para clasificación</td><td>Con víctimas o sólo daños (<code>CLASACC</code>)</td><td><span class="tag ok-t">Cumple</span></td></tr>
+    <tr><td>Grupos con sentido</td><td>Perfiles de accidentes con víctimas</td><td><span class="tag ok-t">Cumple</span></td></tr>
+    <tr><td>Origen confiable y permiso de uso</td><td>INEGI, datos abiertos con libre uso citando la fuente</td><td><span class="tag ok-t">Cumple</span></td></tr>
+    <tr><td>Sin datos personales</td><td>Sin nombres, teléfonos ni direcciones</td><td><span class="tag ok-t">Cumple</span></td></tr>
+  </table></div>
+  <p class="src">La base supera el máximo de 200 a 500 mil filas sugerido sólo a nivel nacional; por eso se filtra Nuevo León.</p>
+</section>
+
+<section id="proceso">
+  <div class="kicker">El proceso</div>
+  <h2>Del archivo oficial a la decisión</h2>
+  <div class="flow">
+    <div><b>Obtener</b>Paquete CSV del INEGI, leído en UTF-8.</div>
+    <div><b>Limpiar</b>Filtro de estado y clases válidas; edad 0 y 99 como faltantes.</div>
+    <div><b>Explorar</b>Hora, día, municipio y tipo de accidente.</div>
+    <div><b>Preparar</b>Una tabla por técnica; sin columnas de víctimas en clasificación.</div>
+    <div><b>Modelar</b>Contra una línea base y con división en el tiempo.</div>
+    <div><b>Evaluar</b>2025 reservado como prueba de regresión y clasificación.</div>
+    <div><b>Comunicar</b>Cuaderno, datos exportados y este informe.</div>
+    <div><b>Iterar</b>Ajustar modelos y recoger la revisión cruzada en enero.</div>
+  </div>
+  <p class="src">Herramientas: Python, pandas, scikit-learn y Matplotlib. Semilla fija (42). Todo se ejecuta en CPU.</p>
+</section>
+
+<section id="cuando">
+  <div class="kicker">Hallazgo 1 · Cuándo</div>
+  <h2>Más choques por la tarde, más víctimas por la noche</h2>
+  <p class="dek">El volumen máximo ocurre a las 15:00. La proporción con víctimas llega a su punto más alto a las 21:00, más del doble que a media mañana.</p>
+  <div class="cols">
+    <figure><figcaption>Accidentes por hora</figcaption><div id="g-horas"></div></figure>
+    <figure><figcaption>Porcentaje con víctimas por hora</figcaption><div id="g-grave"></div></figure>
+  </div>
+  <figure style="margin-top:40px"><figcaption>Día y hora: más oscuro, más accidentes</figcaption><div class="scroll"><div id="g-calor" style="min-width:620px"></div></div></figure>
+  <p class="src">Se excluyen los registros sin hora. Fuente: INEGI, ATUS 2021–2025.</p>
+</section>
+
+<section id="donde">
+  <div class="kicker">Hallazgo 2 · Dónde y qué</div>
+  <h2>El accidente más común no es el más peligroso</h2>
+  <p class="dek">Los choques entre vehículos son la gran mayoría y casi nunca dejan víctimas. Atropellar a un peatón siempre las deja.</p>
+  <div class="cols">
+    <figure><figcaption>Municipios con más accidentes</figcaption><div id="g-mun"></div></figure>
+    <figure><figcaption>Porcentaje con víctimas según el tipo</figcaption><div id="g-tipos"></div></figure>
+  </div>
+</section>
+
+<section id="regresion">
+  <div class="kicker">Modelo 1 · Regresión</div>
+  <h2>El pronóstico semanal reduce el error frente al promedio</h2>
+  <p class="dek">Entrenado con 2021–2024 y probado en todo 2025. El error medio baja a <b data-n="mae"></b> accidentes por municipio y día, <b data-n="mejora"></b> menos que la referencia.</p>
+  <figure>
+    <figcaption>Accidentes por semana en 2025, área metropolitana</figcaption>
+    <div class="legend"><span><i style="background:var(--blue)"></i>Real</span><span><i style="background:var(--red)"></i>Pronóstico</span></div>
+    <div id="g-semanas"></div>
+  </figure>
+  <div class="scroll"><table id="t-reg"></table></div>
+  <p class="src">MAE: error absoluto medio. RMSE: penaliza más los errores grandes. R²: variación explicada; es alto en buena parte porque los municipios difieren mucho entre sí.</p>
+</section>
+
+<section id="clasificacion">
+  <div class="kicker">Modelo 2 · Clasificación</div>
+  <h2>Detecta cerca de 8 de cada 10 accidentes con víctimas</h2>
+  <p class="dek">ROC-AUC de <b data-n="auc"></b> y PR-AUC de <b data-n="pr"></b> en 2025 (al azar sería <span data-n="base"></span>). A cambio, sólo <b data-n="precision"></b> de las alertas son correctas: en emergencias suele costar más omitir un caso grave.</p>
+  <div class="cols">
+    <div>
+      <figcaption>Matriz de confusión, 2025</figcaption>
+      <div class="matrix" id="matriz"></div>
+      <p class="src">Umbral elegido con datos de 2024, sin mirar la prueba.</p>
+    </div>
+    <figure><figcaption>Precisión según cuántos casos se detectan</figcaption><div id="g-pr"></div></figure>
+  </div>
+  <div class="cols" style="margin-top:36px">
+    <figure><figcaption>Variables que más aportan al modelo</figcaption><div id="g-imp"></div></figure>
+    <div>
+      <blockquote>El tipo de accidente pesa más que todo lo demás.</blockquote>
+      <p>Es la primera pregunta que debería hacer quien recibe la llamada. La regresión logística queda muy cerca (ROC-AUC <span data-n="aucLog"></span>), lo que la vuelve una alternativa más fácil de explicar.</p>
+    </div>
+  </div>
+</section>
+
+<section id="grupos">
+  <div class="kicker">Modelo 3 · Agrupamiento</div>
+  <h2>Ocho perfiles, y las vías suburbanas son las más letales</h2>
+  <p class="dek">k-means sobre <span data-n="filasGru"></span> accidentes con víctimas. La gravedad no entró al modelo: se midió después en cada grupo.</p>
+  <div class="scroll"><table id="t-grupos"></table></div>
+  <p class="src">Cada casilla es el porcentaje de accidentes del grupo con ese rasgo. Silueta: <span data-n="silueta"></span> con k = <span data-n="k"></span>. Con variables binarias la silueta tiende a subir con k; los grupos son descriptivos, no categorías naturales cerradas.</p>
+</section>
+
+<section id="propuestas">
+  <div class="kicker">Propuestas</div>
+  <h2>De los hallazgos a las acciones</h2>
+  <p class="dek">Son hipótesis de trabajo para probar con las autoridades; los datos muestran dónde mirar, no que la medida vaya a funcionar.</p>
+  <div class="cols">
+    <div class="card"><span class="num">01</span><h3>Turnos según pronóstico</h3><p>Planear patrullas y ambulancias por municipio y día con el pronóstico semanal.</p></div>
+    <div class="card"><span class="num">02</span><h3>Triage en la llamada</h3><p>Preguntar primero tipo de accidente y si hay moto; subir prioridad cuando el modelo alerte.</p></div>
+    <div class="card"><span class="num">03</span><h3>Noches bajo vigilancia</h3><p>Reforzar de 21:00 a 23:00, cuando crece la proporción con víctimas.</p></div>
+    <div class="card"><span class="num">04</span><h3>Vías suburbanas</h3><p>Control de velocidad e iluminación donde la letalidad triplica el promedio.</p></div>
+    <div class="card"><span class="num">05</span><h3>Peatones y motociclistas</h3><p>Cruces seguros, uso de casco y campañas dirigidas.</p></div>
+    <div class="card"><span class="num">06</span><h3>Mejor captura del dato</h3><p>Reducir el “se ignora” en cinturón y alcohol, y publicar coordenadas.</p></div>
+  </div>
+</section>
+
+<section id="consideraciones">
+  <div class="kicker">Consideraciones y discusión</div>
+  <h2>Cómo aplicamos ética y rigor</h2>
+  <div class="cols">
+    <div><h3>Ética</h3><ul><li>Sin datos personales; sólo se publican agregados.</li><li>Sexo y edad del conductor no deben usarse para sancionar ni perfilar.</li><li>El modelo sugiere prioridad; decide una persona.</li></ul></div>
+    <div><h3>Sin trampas</h3><ul><li>Las víctimas no son variables de entrada.</li><li>Pruebas en el futuro, nunca con mezcla al azar.</li><li>Los rezagos usan datos de al menos siete días antes.</li></ul></div>
+    <div><h3>Limitaciones</h3><ul><li>Subregistro en los reportes municipales.</li><li>Cinturón y alcohol pueden capturarse después del reporte inicial: validar su disponibilidad.</li><li>Sin clima, aforo vehicular ni coordenadas.</li></ul></div>
+  </div>
+</section>
+
+<section id="rubrica">
+  <div class="kicker">Rúbrica</div>
+  <h2>Los seis criterios de evaluación</h2>
+  <div class="scroll"><table>
+    <tr><th>Criterio</th><th>Evidencia</th><th>Estado</th></tr>
+    <tr><td><b>Originalidad</b></td><td>Tres miradas sobre la misma base, aplicadas a Nuevo León</td><td><span class="tag ok-t">Listo</span></td></tr>
+    <tr><td><b>Relevancia</b></td><td>Primer lugar nacional en accidentes registrados</td><td><span class="tag ok-t">Listo</span></td></tr>
+    <tr><td><b>Implementación</b></td><td>Cuaderno reproducible con los tres modelos</td><td><span class="tag ok-t">Primera versión</span></td></tr>
+    <tr><td><b>Resultados</b></td><td>Métricas comparadas con líneas base e interpretadas</td><td><span class="tag ok-t">Primera versión</span></td></tr>
+    <tr><td><b>Documentación</b></td><td>README, este informe y datos exportados</td><td><span class="tag ok-t">Primera versión</span></td></tr>
+    <tr><td><b>Trabajo en equipo</b></td><td>Integrantes, roles y aportaciones en el repositorio</td><td><span class="tag pend">Por completar</span></td></tr>
+  </table></div>
+</section>
+
+<section id="entregas">
+  <div class="kicker">Entregas</div>
+  <h2>Ocho sesiones hasta el 21 de enero</h2>
+  <div class="scroll"><table>
+    <tr><th>Fecha</th><th>Etapa</th><th>Producto</th></tr>
+    <tr><td>4 dic</td><td>Datos, equipos y problema</td><td>Base elegida</td></tr>
+    <tr><td>11 dic</td><td>Estado del arte</td><td>Fuentes y antecedentes</td></tr>
+    <tr class="best"><td>18 dic</td><td>Exploración y primeros modelos</td><td>Cuaderno e informe (esta entrega)</td></tr>
+    <tr><td>5 ene</td><td>Mejorar los modelos</td><td>Hiperparámetros, bosque aleatorio, k-modes</td></tr>
+    <tr><td>8 ene</td><td>Revisión cruzada</td><td>Ajustes por observaciones</td></tr>
+    <tr><td>12 ene</td><td>Reporte y presentación</td><td>Reporte en GitHub Pages y archivo .pptx</td></tr>
+    <tr><td>20 ene</td><td>Ensayo general</td><td>Guion y tiempos</td></tr>
+    <tr><td>21 ene</td><td>Presentación final</td><td>Defensa del proyecto</td></tr>
+  </table></div>
+</section>
+
+<section id="cierre" class="dark">
+  <div class="kicker">Conclusiones</div>
+  <h2>La misma base responde cuánto, qué tan grave y de qué tipo</h2>
+  <div class="cols">
+    <div class="card"><h3>Anticipar</h3><p>El pronóstico supera al promedio móvil en 2025.</p></div>
+    <div class="card"><h3>Priorizar</h3><p>La severidad se estima bien, con falsas alarmas que hay que gestionar.</p></div>
+    <div class="card"><h3>Prevenir</h3><p>Los perfiles señalan vías suburbanas, peatones y noches.</p></div>
+  </div>
+  <h3 style="margin-top:48px">Referencias</h3>
+  <ul>
+    <li>INEGI. <a href="https://www.inegi.org.mx/programas/accidentes/" target="_blank" rel="noopener">Accidentes de Tránsito Terrestre en Zonas Urbanas y Suburbanas</a>, cifras 2021–2025.</li>
+    <li>OMS (2023). <a href="https://www.who.int/publications/i/item/9789240086517" target="_blank" rel="noopener">Global status report on road safety 2023</a>.</li>
+    <li><a href="https://pubmed.ncbi.nlm.nih.gov/34060410/" target="_blank" rel="noopener">Injury severity prediction of traffic crashes with ensemble machine learning techniques</a> (2021).</li>
+    <li><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8708527/" target="_blank" rel="noopener">A bibliometric analysis and benchmark of machine learning and AutoML in crash severity prediction</a> (2021).</li>
+    <li>Pedregosa et al. (2011). <a href="https://jmlr.org/papers/v12/pedregosa11a.html" target="_blank" rel="noopener">Scikit-learn: Machine Learning in Python</a>. JMLR, 12.</li>
+  </ul>
+</section>
+</main>
+
+<footer>
+  <span>Fuente de datos: INEGI. Elaboración del equipo. <span id="estado"></span></span>
+  <button id="diag">Copiar diagnóstico</button>
+</footer>
+<div id="tip" role="tooltip"></div>
+<div id="pos" aria-live="polite"></div>
+
+<script id="cifras" type="application/json">{"total":375103,"total_nacional":1854034,"victimas":21736,"fatales":1164,"muertos":1294,"heridos":25817,"ranking":[["Nuevo León",375103],["Chihuahua",135605],["Sonora",119204],["México",103297],["Guanajuato",88240],["Michoacán de Ocampo",80106],["Jalisco",76767],["Tamaulipas",69499]],"anios":[{"ANIO":2021,"accidentes":70388,"con_victimas":4119,"muertos":274,"heridos":4879},{"ANIO":2022,"accidentes":76615,"con_victimas":4517,"muertos":257,"heridos":5381},{"ANIO":2023,"accidentes":80582,"con_victimas":4702,"muertos":255,"heridos":5611},{"ANIO":2024,"accidentes":76210,"con_victimas":4324,"muertos":248,"heridos":5128},{"ANIO":2025,"accidentes":71308,"con_victimas":4074,"muertos":260,"heridos":4818}],"horas":[[0,12660,7.84],[1,5652,7.91],[2,4783,8.55],[3,3726,7.27],[4,3399,7.59],[5,3606,9.98],[6,7813,9.29],[7,15668,5.95],[8,22706,4.04],[9,21511,4.03],[10,19511,4.41],[11,18872,4.94],[12,20400,5.05],[13,19277,5.5],[14,25268,4.63],[15,25874,4.32],[16,24559,4.28],[17,24009,5.04],[18,24319,5.49],[19,22756,5.93],[20,17892,7.43],[21,11516,10.27],[22,11014,10.11],[23,8312,9.77]],"calor":[[1791,693,507,358,354,406,1081,2560,3692,3406,2826,2674,2965,2830,3588,3663,3647,3617,3708,3480,2539,1458,1221,923],[1485,474,342,276,246,363,1049,2765,4262,3858,3235,2961,3079,2831,3646,3769,3649,3597,3845,3721,2603,1514,1303,921],[1524,528,389,311,290,392,1114,2819,4168,3626,3073,2940,3087,2867,3693,3709,3584,3623,3884,3655,2688,1515,1355,941],[1595,655,482,372,320,390,1050,2570,3943,3601,2942,2743,2962,2729,3569,3685,3524,3464,3786,3499,2609,1538,1481,1077],[1891,792,658,467,415,451,1128,2407,3502,3379,2989,2911,3125,2971,4026,4297,4080,4133,4055,3775,3002,1820,1810,1343],[2146,1115,1107,848,723,694,1104,1313,1819,2278,2815,2934,3252,3189,4306,4255,3652,3183,2804,2541,2414,1909,1903,1621],[2228,1395,1298,1094,1051,910,1287,1234,1320,1363,1631,1709,1930,1860,2440,2496,2423,2392,2237,2085,2037,1762,1941,1486]],"municipios":[["Monterrey",152255],["San Nicolás de los Garza",49755],["San Pedro Garza García",31023],["Guadalupe",21509],["General Escobedo",18283],["Apodaca",17411],["Santa Catarina",17227],["García",12438]],"tipos":[["Colisión con vehículo automotor",270518,1.2],["Colisión con objeto fijo",48027,4.1],["Colisión con motocicleta",28875,16.9],["Colisión con peatón (atropellamiento)",8126,100.0],["Otro",6617,4.8],["Volcadura",4828,23.7],["Salida del camino",4303,10.0],["Colisión con ciclista",1615,27.9],["Caída de pasajero",1053,100.0]],"regresion":{"filas":28672,"prueba":5840,"media":11.47,"tabla":[["Referencia: promedio de 28 días",3.6,7.01,0.887],["Regresión de Poisson",3.67,6.55,0.901],["Gradient Boosting (Poisson)",3.11,5.99,0.918]],"mejor":"Gradient Boosting (Poisson)","semanas":[["2025-01-06",1207,1108],["2025-01-13",1342,1256],["2025-01-20",1263,1264],["2025-01-27",1427,1298],["2025-02-03",1320,1252],["2025-02-10",1484,1385],["2025-02-17",1372,1398],["2025-02-24",1508,1440],["2025-03-03",1586,1342],["2025-03-10",1583,1418],["2025-03-17",1446,1440],["2025-03-24",1679,1409],["2025-03-31",1453,1433],["2025-04-07",1415,1459],["2025-04-14",920,1429],["2025-04-21",1128,1338],["2025-04-28",1351,1323],["2025-05-05",1352,1318],["2025-05-12",1438,1320],["2025-05-19",1367,1326],["2025-05-26",1214,1372],["2025-06-02",1375,1327],["2025-06-09",1315,1390],["2025-06-16",1189,1296],["2025-06-23",1124,1289],["2025-06-30",1193,1296],["2025-07-07",1142,1287],["2025-07-14",1108,1233],["2025-07-21",1189,1199],["2025-07-28",1179,1287],["2025-08-04",1262,1308],["2025-08-11",1230,1346],["2025-08-18",1244,1343],["2025-08-25",1359,1383],["2025-09-01",1318,1341],["2025-09-08",1150,1362],["2025-09-15",1076,1334],["2025-09-22",1367,1287],["2025-09-29",1332,1383],["2025-10-06",1226,1394],["2025-10-13",1246,1365],["2025-10-20",1339,1353],["2025-10-27",1438,1427],["2025-11-03",1400,1368],["2025-11-10",1383,1385],["2025-11-17",1143,1393],["2025-11-24",1220,1388],["2025-12-01",1135,1390],["2025-12-08",1393,1350],["2025-12-15",1222,1304],["2025-12-22",873,1029]]},"clasificacion":{"auc":0.916,"pr":0.699,"auc_log":0.914,"pr_log":0.686,"base":0.0571,"umbral":0.088,"recall":0.793,"precision":0.324,"matriz":[60484,6750,842,3232],"prueba":71308,"curva":[[1.0,0.057],[0.998,0.058],[0.997,0.059],[0.995,0.06],[0.994,0.061],[0.992,0.062],[0.99,0.063],[0.986,0.064],[0.984,0.065],[0.983,0.067],[0.981,0.068],[0.978,0.07],[0.976,0.073],[0.973,0.076],[0.971,0.079],[0.967,0.082],[0.963,0.084],[0.961,0.087],[0.959,0.09],[0.957,0.092],[0.956,0.094],[0.954,0.096],[0.952,0.098],[0.951,0.101],[0.95,0.103],[0.948,0.106],[0.946,0.109],[0.945,0.112],[0.942,0.116],[0.94,0.119],[0.938,0.122],[0.936,0.126],[0.933,0.129],[0.931,0.133],[0.927,0.136],[0.924,0.14],[0.92,0.144],[0.916,0.148],[0.913,0.152],[0.91,0.157],[0.906,0.162],[0.904,0.168],[0.901,0.174],[0.897,0.18],[0.893,0.186],[0.888,0.192],[0.885,0.199],[0.878,0.206],[0.873,0.214],[0.868,0.223],[0.863,0.232],[0.853,0.241],[0.848,0.252],[0.839,0.264],[0.828,0.276],[0.817,0.289],[0.805,0.305],[0.794,0.323],[0.783,0.344],[0.765,0.367],[0.743,0.394],[0.713,0.441],[0.688,0.483],[0.658,0.532],[0.625,0.592],[0.585,0.672],[0.538,0.772],[0.472,0.905],[0.342,1.0],[0.0,1.0]],"importancia":[["TIPACCID",0.557],["MOTOCICLET",0.08],["CVE_MUN",0.043],["ID_HORA",0.004],["SEXO",0.004],["AUTOMOVIL",0.003],["CAMPASAJ",0.003],["CINTURON",0.002]]},"grupos":{"k":8,"siluetas":{"3":0.264,"4":0.302,"5":0.326,"6":0.379,"7":0.421,"8":0.457},"filas":21736,"fatal_media":5.4,"rasgos":["Noche","Fin de semana","Alcohol","Fuga","Motocicleta","Peatón","Ciclista","Vía suburbana"],"perfiles":[{"nombre":"Entre semana, de día","n":6139,"fatal":3.6,"rasgos":[0.0,0.0,0.0,0.0,0.0,0.58,0.0,0.0]},{"nombre":"Nocturnos","n":4099,"fatal":6.9,"rasgos":[1.0,0.37,0.0,0.0,0.42,0.29,0.0,0.0]},{"nombre":"Fin de semana, de día","n":3442,"fatal":3.7,"rasgos":[0.0,1.0,0.0,0.0,0.38,0.36,0.0,0.0]},{"nombre":"Motociclistas","n":3257,"fatal":2.6,"rasgos":[0.0,0.0,0.0,0.0,1.0,0.16,0.0,0.0]},{"nombre":"Peatones y fuga del conductor","n":2711,"fatal":8.3,"rasgos":[0.39,0.35,0.0,1.0,0.26,0.65,0.0,0.0]},{"nombre":"Vías suburbanas","n":907,"fatal":16.9,"rasgos":[0.27,0.42,0.0,0.1,0.33,0.15,0.0,1.0]},{"nombre":"Con aliento alcohólico","n":715,"fatal":5.2,"rasgos":[0.47,0.5,1.0,0.0,0.29,0.22,0.0,0.06]},{"nombre":"Ciclistas","n":466,"fatal":6.9,"rasgos":[0.23,0.28,0.03,0.14,0.08,0.0,1.0,0.04]}]}}</script>
+<script>
+"use strict";
+const LOG=[], VER="1.0";
+const log=(t,m)=>{LOG.push(new Date().toISOString().slice(11,19)+" "+t+" "+String(m).replace(/file:\/\/\S*\//g,"").slice(0,240)); if(LOG.length>100) LOG.shift();};
+addEventListener("error",e=>log("ERROR",e.message||("recurso no cargado: "+(e.target&&e.target.tagName))),true);
+addEventListener("unhandledrejection",e=>log("PROMESA",e.reason));
+addEventListener("offline",()=>log("RED","sin conexión"));
+addEventListener("online",()=>log("RED","conexión restablecida"));
+
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const f=(n,d=0)=>Number(n).toLocaleString("es-MX",{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=(x,d=0)=>f(100*x,d)+"%";
+const AZ="#1f4e9a", RO="#c8442d";
+const NS="http://www.w3.org/2000/svg";
+function svg(id,w,h){const s=document.createElementNS(NS,"svg");s.setAttribute("viewBox",`0 0 ${w} ${h}`);s.setAttribute("role","img");$(id).replaceChildren(s);return s;}
+function el(p,tag,a,txt){const n=document.createElementNS(NS,tag);for(const k in a)n.setAttribute(k,a[k]);if(txt!=null)n.textContent=txt;p.appendChild(n);return n;}
+
+function barrasH(id,filas,{fmt=f,color=AZ,izq=190,destaca}={}){
+  const w=520,alto=30,s=svg(id,w,filas.length*alto+4),max=Math.max(...filas.map(r=>r[1]));
+  filas.forEach(([n,v],i)=>{const y=i*alto+4,l=Math.max(2,(w-izq-70)*v/max);
+    el(s,"text",{x:izq-10,y:y+15,"text-anchor":"end"},n.length>30?n.slice(0,29)+"…":n);
+    el(s,"rect",{x:izq,y,width:l,height:21,rx:2,fill:destaca&&i!==0?"#9db4d8":color,"data-t":`${n}\n${fmt(v)}`});
+    el(s,"text",{x:izq+l+8,y:y+15,class:"v"},fmt(v));});
+}
+function columnas(id,datos,color,fmt){
+  const w=520,h=230,s=svg(id,w,h),max=Math.max(...datos.map(d=>d[1]))*1.08,bw=(w-44)/datos.length;
+  for(let i=0;i<=3;i++){const y=200-190*i/3;el(s,"line",{x1:40,x2:w,y1:y,y2:y,stroke:"#e8e6e1"});el(s,"text",{x:34,y:y+4,"text-anchor":"end"},fmt(max*i/3,true));}
+  datos.forEach(([x,v],i)=>{const hh=190*v/max;el(s,"rect",{x:42+i*bw,y:200-hh,width:bw-2,height:hh,rx:2,fill:color,"data-t":`${x}:00 h\n${fmt(v)}`});
+    if(i%3===0)el(s,"text",{x:42+i*bw+bw/2,y:218,"text-anchor":"middle"},x+"h");});
+}
+function lineas(id,series,etiquetas,{h=260,ymin,ymax,xfmt}={}){
+  const w=1000,s=svg(id,w,h),n=series[0].v.length,all=series.flatMap(q=>q.v);
+  const lo=ymin??Math.min(...all)*.9,hi=ymax??Math.max(...all)*1.05;
+  const X=i=>50+(w-60)*i/(n-1),Y=v=>h-30-(h-45)*(v-lo)/(hi-lo);
+  for(let i=0;i<=3;i++){const v=lo+(hi-lo)*i/3;el(s,"line",{x1:50,x2:w-10,y1:Y(v),y2:Y(v),stroke:"#e8e6e1"});el(s,"text",{x:42,y:Y(v)+4,"text-anchor":"end"},xfmt?xfmt(v):f(v));}
+  series.forEach(q=>el(s,"polyline",{points:q.v.map((v,i)=>X(i)+","+Y(v)).join(" "),fill:"none",stroke:q.c,"stroke-width":2.2,"stroke-linejoin":"round"}));
+  etiquetas.forEach(([i,t])=>el(s,"text",{x:X(i),y:h-8,"text-anchor":"middle"},t));
+  return {s,X,Y,w,h,n};
+}
+function zonas(g,texto){for(let i=0;i<g.n;i++){const a=(g.X(1)-g.X(0));el(g.s,"rect",{x:g.X(i)-a/2,y:0,width:a,height:g.h-30,fill:"transparent","data-t":texto(i)});}}
+
+function pintar(D){
+  const R=D.regresion,C=D.clasificacion,G=D.grupos;
+  const ref=R.tabla[0][1],mae=R.tabla.find(r=>r[0]===R.mejor)[1];
+  const N={total:f(D.total),porDia:f(D.total/1826),veces:f(D.ranking[0][1]/D.ranking[1][1],1),muertos:f(D.muertos),
+    pctNac:pct(D.total/D.total_nacional),filasReg:f(R.filas),mae:f(mae,2),mejora:pct(1-mae/ref),auc:f(C.auc,3),pr:f(C.pr,3),
+    base:f(C.base,3),precision:pct(C.precision),aucLog:f(C.auc_log,3),filasGru:f(G.filas),k:G.k,silueta:f(G.siluetas[G.k],2)};
+  $$("[data-n]").forEach(e=>e.textContent=N[e.dataset.n]??"—");
+
+  const estados={"Coahuila de Zaragoza":"Coahuila","Michoacán de Ocampo":"Michoacán","Veracruz de Ignacio de la Llave":"Veracruz"};
+  barrasH("#g-ranking",D.ranking.map(([n,v])=>[estados[n]||n,v]),{destaca:true,izq:130});
+  columnas("#g-horas",D.horas.map(r=>[r[0],r[1]]),AZ,(v,eje)=>eje?f(v/1000)+" mil":f(v)+" accidentes");
+  columnas("#g-grave",D.horas.map(r=>[r[0],r[2]]),RO,(v,eje)=>f(v,eje?0:1)+"%");
+  {const w=1000,s=svg("#g-calor",w,230),max=Math.max(...D.calor.flat()),cw=(w-90)/24,dias=["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
+   D.calor.forEach((fila,d)=>{el(s,"text",{x:80,y:d*29+19,"text-anchor":"end"},dias[d]);
+     fila.forEach((v,h)=>el(s,"rect",{x:90+h*cw,y:d*29,width:cw-2,height:27,rx:2,fill:`rgb(${[243-212*v/max,246-168*v/max,251-97*v/max].map(Math.round)})`,"data-t":`${dias[d]} ${h}:00 h\n${f(v)} accidentes`}));});
+   for(let h=0;h<24;h+=3)el(s,"text",{x:90+h*cw+cw/2,y:220,"text-anchor":"middle"},h+"h");}
+  barrasH("#g-mun",D.municipios,{izq:165});
+  barrasH("#g-tipos",D.tipos.filter(t=>t[0]!=="Otro").map(t=>[t[0].replace(" (atropellamiento)",""),t[2]]).sort((a,b)=>b[1]-a[1]),{color:RO,izq:200,fmt:v=>f(v,v<10?1:0)+"%"});
+
+  {const meses="Ene Feb Mar Abr May Jun Jul Ago Sep Oct Nov Dic".split(" "),et=[];let ult=-1;
+   R.semanas.forEach((r,i)=>{const m=+r[0].slice(5,7)-1;if(m!==ult&&r[0].startsWith("2025")){et.push([i,meses[m]]);ult=m;}});
+   const g=lineas("#g-semanas",[{v:R.semanas.map(r=>r[1]),c:AZ},{v:R.semanas.map(r=>r[2]),c:RO}],et);
+   zonas(g,i=>`Semana del ${R.semanas[i][0]}\nReal: ${f(R.semanas[i][1])}\nPronóstico: ${f(R.semanas[i][2])}`);}
+  $("#t-reg").innerHTML="<tr><th>Modelo</th><th>MAE</th><th>RMSE</th><th>R²</th></tr>"+R.tabla.map(r=>`<tr class="${r[0]===R.mejor?"best":""}"><td>${r[0]}</td><td>${f(r[1],2)}</td><td>${f(r[2],2)}</td><td>${f(r[3],3)}</td></tr>`).join("");
+
+  const [tn,fp,fn,tp]=C.matriz;
+  $("#matriz").innerHTML=`<div class="h"></div><div class="h">Sin alerta</div><div class="h">Alerta</div>
+   <div class="h">Sólo daños</div><div class="ok"><b>${f(tn)}</b>correctos</div><div><b>${f(fp)}</b>falsas alarmas</div>
+   <div class="h">Con víctimas</div><div><b>${f(fn)}</b>omitidos</div><div class="ok"><b>${f(tp)}</b>detectados</div>`;
+  {const pts=[...C.curva].sort((a,b)=>a[0]-b[0]),w=520,h=250,s=svg("#g-pr",w,h),X=v=>46+(w-56)*v,Y=v=>h-42-(h-52)*v;
+   [0,.25,.5,.75,1].forEach(v=>{el(s,"line",{x1:46,x2:w-10,y1:Y(v),y2:Y(v),stroke:"#e8e6e1"});el(s,"text",{x:40,y:Y(v)+4,"text-anchor":"end"},pct(v));el(s,"text",{x:X(v),y:h-24,"text-anchor":"middle"},pct(v));});
+   el(s,"text",{x:w/2,y:h-4,"text-anchor":"middle"},"Casos con víctimas detectados");
+   el(s,"polyline",{points:pts.map(p=>X(p[0])+","+Y(p[1])).join(" "),fill:"none",stroke:AZ,"stroke-width":2.4});
+   el(s,"circle",{cx:X(C.recall),cy:Y(C.precision),r:6,fill:RO,stroke:"#fff","stroke-width":2,"data-t":`Punto elegido\nDetecta ${pct(C.recall)}\nPrecisión ${pct(C.precision)}`});
+   el(s,"text",{x:X(C.recall)-6,y:Y(C.precision)-14,class:"v","text-anchor":"end"},"Punto elegido");}
+  const nombres={TIPACCID:"Tipo de accidente",MOTOCICLET:"Motocicletas",CVE_MUN:"Municipio",ID_HORA:"Hora",SEXO:"Sexo o fuga",AUTOMOVIL:"Automóviles",CAMPASAJ:"Camionetas de pasajeros",CINTURON:"Cinturón"};
+  barrasH("#g-imp",C.importancia.map(([n,v])=>[nombres[n]||n,v]),{izq:165,fmt:v=>f(v,3)});
+
+  const tinta=v=>`background:rgba(31,78,154,${(v*.85).toFixed(2)});color:${v>.55?"#fff":"#111"};text-align:center`;
+  $("#t-grupos").innerHTML="<tr><th>Perfil</th><th>Accidentes</th><th>% fatales</th>"+G.rasgos.map(r=>`<th>${r}</th>`).join("")+"</tr>"+
+    G.perfiles.map(p=>`<tr><td><b>${p.nombre}</b></td><td>${f(p.n)}</td><td style="color:${p.fatal>2*G.fatal_media?RO:"inherit"};font-weight:700">${f(p.fatal,1)}%</td>${p.rasgos.map(v=>`<td style="${tinta(v)}">${pct(v)}</td>`).join("")}</tr>`).join("");
+}
+
+let D=null;
+try{D=JSON.parse($("#cifras").textContent);pintar(D);log("INFO","gráficas listas");}
+catch(e){log("ERROR",e.message);$("#estado").textContent="No se pudieron dibujar las gráficas: copia el diagnóstico.";}
+
+const tip=$("#tip");
+addEventListener("pointermove",e=>{const t=e.target.dataset&&e.target.dataset.t;if(!t){tip.style.opacity=0;return;}
+  tip.textContent=t;tip.style.opacity=1;tip.style.left=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8)+"px";tip.style.top=Math.max(8,e.clientY-tip.offsetHeight-12)+"px";},{passive:true});
+
+/* Presentación */
+const hojas=$$("main>section");let i=0;
+function ir(n){i=Math.max(0,Math.min(hojas.length-1,n));hojas.forEach((s,k)=>s.classList.toggle("on",k===i));hojas[i].scrollTop=0;$("#pos").textContent=`${i+1} / ${hojas.length}`;tip.style.opacity=0;}
+function presentar(si){
+  if(si){const act=hojas.findIndex(s=>s.getBoundingClientRect().bottom>innerHeight/2);document.body.classList.add("deck");ir(act<0?0:act);
+    const p=document.documentElement.requestFullscreen?.();p&&p.catch(e=>log("AVISO","pantalla completa: "+e.message));}
+  else{document.body.classList.remove("deck");hojas.forEach(s=>s.classList.remove("on"));hojas[i].scrollIntoView();if(document.fullscreenElement)document.exitFullscreen().catch(e=>log("AVISO",e.message));}
+}
+$("#presentar").onclick=()=>presentar(true);
+addEventListener("keydown",e=>{const on=document.body.classList.contains("deck");
+  if(e.key.toLowerCase()==="p"&&!e.ctrlKey&&!e.metaKey){presentar(!on);return;}
+  if(!on)return;
+  if(["ArrowRight","PageDown"," "].includes(e.key)){e.preventDefault();ir(i+1);}
+  else if(["ArrowLeft","PageUp"].includes(e.key)){e.preventDefault();ir(i-1);}
+  else if(e.key==="Home")ir(0);else if(e.key==="End")ir(hojas.length-1);else if(e.key==="Escape")presentar(false);});
+document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&&document.body.classList.contains("deck"))presentar(false);});
+let x0=null;
+addEventListener("touchstart",e=>x0=e.touches[0].clientX,{passive:true});
+addEventListener("touchend",e=>{if(x0==null||!document.body.classList.contains("deck")||e.target.closest(".scroll"))return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>60)ir(i+(d<0?1:-1));},{passive:true});
+
+$("#diag").onclick=async()=>{
+  const txt=["=== Diagnóstico · informe accidentes NL v"+VER+" ===","Navegador: "+navigator.userAgent,`Ventana: ${innerWidth}×${innerHeight} · escala ${devicePixelRatio}`,
+    `En línea: ${navigator.onLine} · modo: ${document.body.classList.contains("deck")?"presentación":"lectura"}`,
+    `Datos: ${D?f(D.total)+" accidentes":"no cargados"} · gráficas: ${$$("main svg").length}`,"--- Registro ---",...LOG].join("\n");
+  const b=$("#diag");
+  try{await navigator.clipboard.writeText(txt);b.textContent="Diagnóstico copiado";}
+  catch(e){log("AVISO","portapapeles: "+e.message);const t=document.createElement("textarea");t.value=txt;document.body.appendChild(t);t.select();
+    b.textContent=document.execCommand("copy")?"Diagnóstico copiado":"No se pudo copiar";t.remove();}
+  setTimeout(()=>b.textContent="Copiar diagnóstico",2200);
+};
+</script>
+</body>
+</html>
