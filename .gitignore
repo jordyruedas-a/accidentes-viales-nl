@@ -1,3 +1,6 @@
 datos_crudos/
 .ipynb_checkpoints/
 __pycache__/
+.venv/
+instalacion.log
+node_modules/
