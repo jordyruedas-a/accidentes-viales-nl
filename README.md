@@ -11,6 +11,25 @@ Proyecto integrador · Samsung Innovation Campus × UDEM.
 | Clasificación | ¿Habrá víctimas? | ROC-AUC 0.916, PR-AUC 0.699, detecta 79% |
 | Agrupamiento | ¿Qué perfiles hay? | 8 grupos, silueta 0.457 |
 
+
+<!-- demo -->
+## Así se ve
+
+El informe es una página web interactiva (`docs/index.html`) con navegación por secciones y modo presentación.
+
+<img src="docs/media/01-dashboard.png" alt="Portada del informe con las cifras clave">
+
+| Hallazgo 1 · Cuándo | Hallazgo 2 · Dónde y qué tan grave |
+|---|---|
+| <img src="docs/media/02-cuando.png" alt="Cuándo ocurren los accidentes"> | <img src="docs/media/03-donde.png" alt="Municipios y gravedad por tipo de accidente"> |
+| **Regresión** | **Clasificación** |
+| <img src="docs/media/04-regresion.png" alt="Modelo de regresión"> | <img src="docs/media/05-clasificacion.png" alt="Modelo de clasificación"> |
+| **Agrupamiento** | **Propuestas** |
+| <img src="docs/media/06-grupos.png" alt="Grupos de accidentes"> | <img src="docs/media/07-propuestas.png" alt="Propuestas"> |
+
+Se abre con doble clic en `docs/index.html`; el botón **Presentar** lo pasa a pantalla completa por secciones.
+<!-- /demo -->
+
 ## Reproducir
 
 ```bash
